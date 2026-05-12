@@ -1,0 +1,384 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+% Highlighted placeholder for numerical results to be filled in
+% after running the analysis scripts. Easy to grep on \fillin.
+\newcommand{\fillin}[1]{\textcolor{red}{\texttt{[#1]}}}
+
+\hypersetup{
+  colorlinks=true, urlcolor=blue, linkcolor=black, citecolor=black,
+}
+
+\title{\vspace{-2em}
+       Decomposing Gold's Recession Response: \\
+       \large Are Standard Financial Channels Enough?}
+\author{Andy Chen \and Peter Choi}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+
+\begin{abstract}
+\noindent Gold is widely viewed as a safe-haven asset that responds to recession risk,
+but whether this response is unique to gold or simply reflects co-movements with other financial
+variables is unclear. Using monthly returns on the SPDR Gold Shares ETF (GLD) from November 2004 to
+December 2024, we decompose gold's recession response into five economic channels --- real interest
+rates, inflation expectations, the U.S.\ dollar, flight-to-safety, and credit stress --- and test
+whether the channel mix differs between the 2008 Global Financial Crisis and the 2020 COVID
+recession. We find that the recession effect \fillin{shrinks/persists} after channel adjustment,
+and a period-interacted F-test \fillin{rejects/fails to reject} that the channels operate
+identically in the two episodes ($F = \fillin{X.XX}$, $p = \fillin{0.XXX}$).
+\end{abstract}
+
+\section{Introduction}
+
+Gold occupies a unique position in the financial system. Central banks have purchased gold at
+record rates since 2022, retail investors use gold-backed ETFs as inflation and recession hedges,
+and pension funds routinely include gold as a diversification tool. Yet the academic and
+practitioner consensus on \emph{why} gold responds to recessions is unsettled.
+
+Two views compete. The \emph{channel view} holds that gold's apparent recession response is a
+derived consequence of co-movements with other macroeconomic variables: when recession looms, real
+interest rates fall, the dollar weakens, credit spreads widen, and equity volatility rises ---
+each of which independently pushes gold prices higher. On this view, gold offers no unique
+recession hedge; its recession behavior is mechanically determined by a small set of standard
+financial channels.
+
+The \emph{independent view} holds that gold has a recession-specific role beyond these channels:
+flight to physical assets, behavioral preference for tangible stores of value during crises, and
+reserve diversification by sovereigns. On this view, gold's recession response should survive
+controlling for standard financial covariates.
+
+This paper asks: \textbf{does gold's recession response persist after we control for standard
+financial channels, and does the channel mix through which it responds differ between the 2008
+Global Financial Crisis and the 2020 COVID recession?} We answer this with a sequential
+channel-decomposition regression on monthly GLD returns from 2004--2024, and a period-interacted
+full model that lets channel relationships shift between the GFC and COVID eras.
+
+Our headline findings are that (i) the recession coefficient \fillin{shrinks substantially /
+remains stable} once financial channels are included, with the largest single absorbing channel
+being \fillin{which channel}; (ii) the period-interacted F-test for differential channel
+relationships gives $F = \fillin{X.XX}$ ($p = \fillin{0.XXX}$); and (iii) under all robustness
+specifications considered (alternative recession indicators, cutoff dates, and exclusion of the
+COVID shock months), the qualitative conclusions \fillin{are/are not} preserved.
+
+\section{Data and Domain Problem}
+
+\paragraph{Response.} Our response variable is the monthly log return on the SPDR Gold Shares
+ETF (GLD), constructed from end-of-month adjusted closing prices retrieved via Yahoo Finance. The
+sample spans November 2004 (GLD inception) through December 2024, yielding $n = \fillin{XXX}$
+monthly observations.
+
+\paragraph{Recession indicator.} Our primary recession indicator is the NBER-based monthly
+recession dummy USREC, retrieved from FRED. This is the canonical academic and policy reference
+for U.S.\ recession dating. Within our sample, USREC equals 1 during December 2007 -- June 2009
+(GFC) and February -- April 2020 (COVID). As a robustness check, we re-fit our final model using
+the New York Fed's smoothed 12-month-ahead recession probability (RECPROUSM156N) as a continuous
+alternative.
+
+\paragraph{Channel variables.} We organize our covariates into five economic channels, each
+motivated by a distinct theoretical mechanism through which recession risk might transmit to gold
+prices:
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+  \item \emph{Real rates}: monthly change in the 10-year TIPS real yield (DFII10). Lower real
+        rates raise the relative attractiveness of non-yielding assets like gold.
+  \item \emph{Inflation expectations}: monthly change in the 5-year breakeven inflation rate
+        (T5YIE). Gold is conventionally viewed as an inflation hedge.
+  \item \emph{Dollar}: monthly log return on the broad trade-weighted U.S.\ dollar index
+        (DTWEXBGS). Gold is priced in dollars, so dollar weakening mechanically raises dollar
+        gold prices.
+  \item \emph{Flight-to-safety}: monthly change in the VIX (VIXCLS) and monthly log return on
+        the S\&P 500. These jointly proxy for crisis risk-aversion.
+  \item \emph{Credit stress}: monthly change in the Baa--Aaa corporate yield spread.
+\end{itemize}
+We additionally include macro controls (WTI crude return, federal funds rate change, yield-curve
+slope change, and Michigan consumer sentiment change). All FRED series are aggregated to monthly
+frequency, with end-of-month values used for stock-like variables and monthly means for
+yield-like variables. First differences are used for level series to address non-stationarity.
+Summary statistics are reported in Appendix~\ref{app:summary}.
+
+\section{Final Regression Model}
+
+Our final specification is a period-interacted channel-decomposition model. Let $y_t$ denote the
+monthly GLD log return, $\mathrm{Rec}_t \in \{0,1\}$ the NBER recession indicator, $\mathbf{X}_t$
+the vector of channel variables, and $D_t = \mathbb{1}\{t \geq \text{July 2015}\}$ a post-cutoff
+dummy that separates the GFC episode (the only recession before the cutoff) from the COVID
+episode (the only one after). The model is
+\begin{equation}
+y_t \;=\; \alpha \;+\; \alpha' D_t \;+\; \gamma\,\mathrm{Rec}_t
+       \;+\; \delta\,(D_t \cdot \mathrm{Rec}_t)
+       \;+\; \mathbf{X}_t^\top \boldsymbol{\beta}
+       \;+\; (D_t \cdot \mathbf{X}_t)^\top \boldsymbol{\beta}'
+       \;+\; \varepsilon_t.
+\label{eq:full}
+\end{equation}
+The channel coefficients $\boldsymbol{\beta}$ capture the average channel relationships in the
+pre-2015 era (effectively, around the GFC), and $\boldsymbol{\beta}'$ captures the differential
+relationships in the post-2015 era (around COVID). The recession effect in the GFC era is
+$\gamma$; in the COVID era it is $\gamma + \delta$. We estimate Eq.~\eqref{eq:full} by OLS with
+HC3 (MacKinnon--White) heteroskedasticity-robust standard errors, motivated by the
+heteroskedasticity test reported in Section~\ref{sec:diagnostics}.
+
+\paragraph{Key coefficients.} Table~\ref{tab:full} reports the recession-related coefficients
+and the channel coefficients for the GFC era. The full coefficient table including the
+post-cutoff interaction terms is in Section~\ref{sec:full-coefs}.
+
+\begin{table}[h]
+\centering
+\caption{Key coefficients from the full period-interacted model
+(Eq.~\ref{eq:full}). HC3 standard errors in parentheses.
+Full coefficient table in Section~\ref{sec:full-coefs}.}
+\label{tab:full}
+\begin{tabular}{lcc}
+\toprule
+ & Coefficient & HC3 SE \\
+\midrule
+$\mathrm{Rec}_t$ (pre-2015 recession effect, $\hat\gamma$)         & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+$D_t \cdot \mathrm{Rec}_t$ (COVID differential, $\hat\delta$)      & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+$D_t$ (post-2015 intercept shift, $\hat\alpha'$)                   & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\midrule
+\emph{Pre-2015 channel coefficients ($\hat{\boldsymbol{\beta}}$)} & & \\
+\quad $\Delta$ TIPS 10y                              & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\quad $\Delta$ Breakeven 5y                          & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\quad Trade-weighted dollar return                   & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\quad $\Delta$ VIX                                   & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\quad S\&P 500 return                                & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\quad $\Delta$ Credit spread (Baa--Aaa)              & \fillin{X.XXXX} & (\fillin{X.XXXX}) \\
+\midrule
+$n$, $\bar R^2$                                      & \fillin{XXX} & \fillin{0.XXX} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Hypothesis tests.} We use HC3-robust Wald (F) tests on three hypotheses:
+
+\begin{description}[itemsep=2pt, topsep=2pt]
+  \item[\textbf{H1.} Recession-effect heterogeneity.] $H_0: \delta = 0$ (the recession premium
+        is the same in both eras). \\
+        Result: $F = \fillin{X.XX}$, $p = \fillin{0.XXX}$ ---
+        \fillin{rejecting/failing to reject} the null.
+  \item[\textbf{H2.} Channel-mix heterogeneity.] $H_0: \boldsymbol{\beta}' = \mathbf{0}$ (the
+        channel coefficients are the same in both eras). \\
+        Result: $F = \fillin{X.XX}$ on $(\fillin{XX}, \fillin{XXX})$ d.f., $p = \fillin{0.XXX}$.
+  \item[\textbf{H3.} Any period heterogeneity.] $H_0: \delta = 0$ \emph{and}
+        $\boldsymbol{\beta}' = \mathbf{0}$. \\
+        Result: $F = \fillin{X.XX}$, $p = \fillin{0.XXX}$.
+\end{description}
+
+Figure~\ref{fig:period-split} visualizes the period-specific recession coefficient with HC3-based
+95\% confidence intervals.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.55\textwidth]{figures/fig_period_split.png}
+\caption{Period-specific recession effect. Pre-2015 value is $\hat\gamma$; post-2015 value is
+$\hat\gamma + \hat\delta$. SEs computed via the delta method using the full HC3 covariance.}
+\label{fig:period-split}
+\end{figure}
+
+\section{Discussion}
+
+\paragraph{Interpretation.} The sequential analysis in Section~\ref{sec:sequential} shows that
+the recession coefficient \fillin{shrinks from X.XXXX to X.XXXX / remains roughly constant} as
+financial channels are added. The largest single absorbing channel is \fillin{which channel},
+which reduces the recession coefficient by \fillin{XX\%}. This suggests gold's recession response
+is \fillin{largely / partially / minimally} explained by co-movement with standard financial
+variables --- i.e., the channel view is \fillin{supported/rejected}.
+
+The period interaction (Eq.~\ref{eq:full}) reveals \fillin{evidence for / no evidence for}
+differential channel relationships across the two recessions. \fillin{If H2 rejected: discuss
+which specific channels show the largest interaction. E.g., dollar and real-rate channels were
+stronger during COVID than GFC, consistent with the dominant role of monetary stimulus and dollar
+funding stress in 2020.}
+
+\paragraph{Implications for decision-makers.} For portfolio managers, the practical implication
+is concrete. If gold's recession response is largely a derived consequence of real-rate, dollar,
+and credit-spread movements (channel view), then a portfolio that already holds TIPS, dollar
+exposure, and credit hedges \emph{already captures most of what gold provides during recessions}
+and the marginal benefit of adding gold for recession-hedging purposes is small. Conversely, if
+the residual recession effect is meaningful (independent view), gold contains incremental
+information not captured by these standard hedges. Our results favor the \fillin{former/latter}
+view.
+
+\paragraph{Limitations.} We emphasize three. First, identification of GFC versus COVID effects
+rests on a single recession in each era within our sample, so we cannot fully separate ``slow
+versus fast crisis'' from ``GFC-specific versus COVID-specific'' explanations. Second, we treat
+the monetary regime split (mid-2015) as exogenous, but Fed policy itself partly responds to
+recession risk; this confounds the interpretation of the post-period interactions in ways OLS
+alone cannot fully resolve. Third, our channels are observable proxies for theoretical
+mechanisms; omitted channels --- in particular, central bank gold purchases and geopolitical risk
+indices --- may bias the absorption estimates. Section~\ref{sec:robust} addresses some of these
+concerns via robustness checks.
+
+\section{Conclusion}
+
+Gold's recession response \fillin{is/is not} substantially absorbed by standard financial
+channels (real rates, inflation expectations, dollar, flight-to-safety, credit), and the channel
+mix through which it operates \fillin{did/did not} differ materially between the 2008 and 2020
+recessions. The headline test for differential channel relationships gave $F = \fillin{X.XX}$
+($p = \fillin{0.XXX}$). For portfolio managers, this suggests \fillin{summary interpretation}.
+
+% --------------------------------------------------------------------
+\section{Additional Work}
+\label{sec:additional}
+
+\subsection{Sequential channel addition}
+\label{sec:sequential}
+
+To identify which channels absorb the most of the recession effect, we sequentially add channel
+groups to the baseline model and track the recession coefficient. Table~\ref{tab:sequential} and
+Figure~\ref{fig:shrinkage} report the results.
+
+\begin{table}[h]
+\centering
+\caption{Sequential channel addition. Each row adds one channel group (cumulatively) to the
+previous model. All models estimated by OLS with HC3 SEs.}
+\label{tab:sequential}
+\begin{tabular}{lccccc}
+\toprule
+Model & Rec.\ coef & HC3 SE & $p$-value & $\bar R^2$ & $n$ \\
+\midrule
+M0: recession only                & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+M1: + real rate                   & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+M2: + inflation expectations      & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+M3: + dollar                      & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+M4: + flight-to-safety            & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+M5: + credit stress               & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+M6: + macro controls (full)       & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{0.XXX} & \fillin{XXX} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.78\textwidth]{figures/fig_recession_shrinkage.png}
+\caption{Recession coefficient as channels are sequentially added, with 95\% HC3 CIs.}
+\label{fig:shrinkage}
+\end{figure}
+
+\subsection{Full coefficient table for Eq.~\ref{eq:full}}
+\label{sec:full-coefs}
+
+\fillin{Insert full coefficient table from results/full\_model\_coefs.csv.}
+
+\subsection{Residual diagnostics}
+\label{sec:diagnostics}
+
+We check several standard regression assumptions on the residuals of the full model
+(Eq.~\ref{eq:full}). Figure~\ref{fig:diagnostics} shows residual plots; numerical tests are below.
+
+\begin{itemize}[itemsep=2pt, topsep=2pt]
+  \item \emph{Heteroskedasticity (Breusch--Pagan):} statistic $= \fillin{X.XX}$, $p =
+        \fillin{0.XXX}$. We \fillin{reject/fail to reject} homoskedasticity, motivating HC3.
+  \item \emph{Autocorrelation (Durbin--Watson):} $\mathrm{DW} = \fillin{X.XX}$, indicating
+        \fillin{minor / moderate / strong} positive residual autocorrelation. \fillin{If
+        material: note that HAC standard errors give similar conclusions, see below.}
+  \item \emph{Multicollinearity (VIF):} maximum VIF among regressors is $\fillin{X.X}$, below
+        the conventional threshold of 10.
+  \item \emph{Influence:} the largest Cook's distance is $\fillin{X.XX}$, attained at
+        \fillin{date}. \fillin{If March 2020: discuss; consider that the robustness check that
+        drops 2020-03 and 2020-04 produces qualitatively identical conclusions.}
+\end{itemize}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_diagnostics.png}
+\caption{Residual diagnostics for the full model. \emph{Top left}: residuals vs.\ fitted.
+\emph{Top right}: normal Q-Q. \emph{Bottom left}: residuals over time. \emph{Bottom right}:
+scale-location.}
+\label{fig:diagnostics}
+\end{figure}
+
+\subsection{Robustness checks}
+\label{sec:robust}
+
+We re-fit the full period-interacted model under several alternative specifications
+(Table~\ref{tab:robust}).
+
+\begin{table}[h]
+\centering
+\caption{Robustness checks. Each row re-fits the full period-interacted model under one
+specification change.}
+\label{tab:robust}
+\begin{tabular}{lcccc}
+\toprule
+Specification & Main coef (pre) & Interaction & $p$-value (int.) & $n$ \\
+\midrule
+Baseline                                      & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{XXX} \\
+NY Fed prob.\ (continuous)                    & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{XXX} \\
+Drop 2020-03 \& 2020-04                       & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{XXX} \\
+Alternative cutoff: July 2014                 & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{XXX} \\
+Alternative cutoff: July 2016                 & \fillin{X.XXXX} & \fillin{X.XXXX} & \fillin{0.XXX} & \fillin{XXX} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The qualitative conclusions \fillin{are/are not} preserved across all specifications. The most
+sensitive result is \fillin{which one and why}.
+
+\subsection{Lasso variable selection}
+
+As an additional robustness check on our channel groupings, we run a Lasso regression of GLD
+returns on the recession indicator and all individual channel variables, with the penalty
+selected by 10-fold cross-validation, and then re-fit OLS-HC3 on the selected variables. The
+Lasso selects \fillin{which variables}, and the post-selection recession coefficient is
+$\fillin{X.XXXX}$ (HC3 SE $\fillin{X.XXXX}$), \fillin{consistent with/different from} our main
+specification.
+
+\subsection{Time-series context}
+
+For visual reference, Figure~\ref{fig:ts} plots monthly GLD log returns over the full sample,
+with NBER recession periods shaded.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_timeseries.png}
+\caption{Monthly GLD log returns, November 2004 -- December 2024. Shaded periods are NBER
+recessions (Dec 2007 -- Jun 2009 and Feb -- Apr 2020).}
+\label{fig:ts}
+\end{figure}
+
+% --------------------------------------------------------------------
+\section*{Statement of Contribution}
+
+\fillin{Andy: data pipeline and channel decomposition; Peter: full interacted model and
+robustness; both authors: writing and analysis.}
+
+\section*{References}
+
+\begin{thebibliography}{99}
+\bibitem{baur} Baur, D.~G., \& Lucey, B.~M.\ (2010). Is gold a hedge or a safe haven? An
+analysis of stocks, bonds and gold. \emph{Financial Review}, 45(2), 217--229.
+
+\bibitem{erb} Erb, C.~B., \& Harvey, C.~R.\ (2013). The golden dilemma. \emph{Financial
+Analysts Journal}, 69(4), 10--42.
+
+\bibitem{mackinnon} MacKinnon, J.~G., \& White, H.\ (1985). Some heteroskedasticity-consistent
+covariance matrix estimators with improved finite sample properties. \emph{Journal of
+Econometrics}, 29(3), 305--325.
+
+\bibitem{nber} National Bureau of Economic Research (2024). U.S.\ business cycle expansions and
+contractions. \url{https://www.nber.org/research/business-cycle-dating}
+
+\bibitem{fred} Federal Reserve Bank of St.\ Louis (2024). FRED Economic Data.
+\url{https://fred.stlouisfed.org}
+\end{thebibliography}
+
+\appendix
+
+\section{Summary statistics}
+\label{app:summary}
+
+\fillin{Insert summary stats table from data/summary\_stats.csv.}
+
+\end{document}

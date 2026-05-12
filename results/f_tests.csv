@@ -1,0 +1,4 @@
+test,F_stat,df_num,df_den,p_value
+H1_recession_differs_by_period,0.0034283096388245888,1,203,0.9533667241012547
+H2_channels_differ_by_period,0.8647126435455121,10,203,0.5672028234696695
+H3_any_difference_by_period,0.7906436501228526,11,203,0.6492795057587076
